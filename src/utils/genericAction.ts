@@ -1,0 +1,126 @@
+import { type Page, type Locator, expect } from "@playwright/test";
+
+type Role = Parameters<Page["getByRole"]>[0];
+
+export class GenericAction {
+  readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+  }
+
+  async launchUrl(url: string) {
+    await this.page.goto(url);
+    await this.page.waitForLoadState("load");
+  }
+
+  async elementStateValidation(
+    element: Locator,
+    state?: string,
+  ): Promise<void> {
+    const normalizedState = state?.trim().toLowerCase();
+    switch (normalizedState) {
+      case "visible":
+        await expect(element).toBeVisible();
+        break;
+      case "hidden":
+        await expect(element).toBeHidden();
+        break;
+      case "attached":
+        await expect(element).toBeAttached();
+        await expect(element).toBeVisible();
+        break;
+      case "disabled":
+        await expect(element).toBeDisabled();
+        break;
+      case "enabled":
+        await expect(element).toBeVisible();
+        await expect(element).toBeEnabled();
+        break;
+      case "editable":
+        await expect(element).toBeVisible();
+        await expect(element).toBeEditable();
+        break;
+      default:
+        if (!normalizedState) {
+          console.log(
+            `the provided ${state} is invalid/not matching visible/hideden/attached` +
+              `Hence as a default action, header visibility going to be checked`,
+          );
+
+          await expect(
+            element,
+            `Element has been validated as toBeVisible() as default check.`,
+          ).toBeVisible();
+        } else {
+          throw new Error(`Invalid state is provided ${state}`);
+        }
+    }
+  }
+
+  async clickOnElement(
+    elementToClick: Locator,
+    clickCount: number = 1,
+    buttonAction: "left" | "right" | "middle" = "left",
+  ): Promise<void> {
+    if (!Number.isInteger(clickCount) || clickCount < 1) {
+      throw new Error(
+        `${clickCount} is not reflecting the correct valid click count... it should be positive or more than 1`,
+      );
+    }
+    await elementToClick.click({
+      button: buttonAction,
+      clickCount,
+    });
+  }
+
+  async validateTextOnScreen(
+    textToValidate: string,
+    exactMatch?: boolean,
+  ): Promise<void> {
+    const textOnScreen = this.page.getByText(textToValidate, {
+      exact: exactMatch ?? true,
+    });
+  }
+
+  async generateElement(
+    role: string,
+    elementName: string,
+    exactMatch?: boolean,
+  ): Promise<Locator> {
+    let element: Locator;
+    switch (role?.trim().toLowerCase()) {
+      case "text":
+        element = this.page.getByText(elementName, {
+          exact: exactMatch ?? true,
+        });
+        break;
+      case "label":
+        element = this.page.getByLabel(elementName, {
+          exact: exactMatch ?? true,
+        });
+        break;
+      case "alt":
+        element = this.page.getByAltText(elementName, {
+          exact: exactMatch ?? true,
+        });
+        break;
+      case "placeholder":
+        element = this.page.getByPlaceholder(elementName, {
+          exact: exactMatch ?? true,
+        });
+        break;
+      case "title":
+        element = this.page.getByTitle(elementName, {
+          exact: exactMatch ?? true,
+        });
+        break;
+      default:
+        element = this.page.getByRole(role as Role, {
+          name: elementName,
+          exact: exactMatch ?? true,
+        });
+    }
+    return element;
+  }
+}

@@ -1,0 +1,41 @@
+name: Playwright-playground CI Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: Repository Checkout
+        uses: "actions/checkout@v6"
+
+      - name: Setup Nodejs
+        uses: "actions/setup-node@v6"
+        with:
+          node-version: "lts/*"
+
+      - name: Install package dependencies
+        run: npm ci
+
+      - name: Install Playwright Browser for execution
+        run: npx playwright install chromium --with-deps
+
+      - name: Execute BDD to check the CI build and generate Allure report
+        run: npm run bdd:test
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: npm run allure:generate
+
+      - name: Upload Artifacts
+        uses: "actions/upload-artifact@v4"
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-result
+          path: allure-result/
+          retention-days: 2
+          if-no-files-found: error
