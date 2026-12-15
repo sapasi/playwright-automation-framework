@@ -81,6 +81,26 @@ export class GenericAction {
     const textOnScreen = this.page.getByText(textToValidate, {
       exact: exactMatch ?? true,
     });
+    await expect(textOnScreen).toBeVisible();
+  }
+
+  async validateTextOnScreenByLocator(
+    element: Locator,
+    textToMatch: string,
+  ): Promise<void> {
+    const tagName = await element.evaluate((el) => el.tagName.toLowerCase());
+
+    switch (tagName) {
+      case "input":
+      case "textarea":
+      case "select":
+        await expect(element).toHaveValue(textToMatch);
+        break;
+
+      default:
+        await expect(element).toHaveText(textToMatch);
+        break;
+    }
   }
 
   async generateElement(
@@ -130,6 +150,18 @@ export class GenericAction {
     await expect(locator).toHaveValue(value);
   }
 
+  async enterValueByLocator(locator: Locator, valueToFill: string) {
+    await this.elementStateValidation(locator, "visible");
+    await locator.fill(valueToFill);
+    await expect(locator).toHaveValue(valueToFill);
+  }
+
+  async enterValueByLable(value: string, label: string) {
+    const locator = this.page.getByLabel(label, { exact: true });
+    await locator.fill(value);
+    await expect(locator).toHaveValue(value);
+  }
+
   async performActionOnCheckbox(locator: Locator, actionType: string) {
     await this.elementStateValidation(locator, "editable");
     let normalizedAction = actionType?.trim().toLowerCase();
@@ -163,5 +195,9 @@ export class GenericAction {
         await locator.check();
         await expect(locator).toBeChecked();
     }
+  }
+
+  async performKeyboardAction(action: string) {
+    await this.page.keyboard.press(action);
   }
 }

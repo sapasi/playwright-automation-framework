@@ -18,6 +18,7 @@ export class BasicElement {
       name: header,
       exact: true,
     });
+    await headerElement.scrollIntoViewIfNeeded();
     await this.genericAction.elementStateValidation(headerElement, state);
   }
 
