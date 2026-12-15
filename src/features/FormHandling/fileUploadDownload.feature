@@ -24,7 +24,6 @@ Feature: To handle file upload and download functionality
     When I click on "Remove photo" button
     Then I should see "Remove photo" button is "hidden"
 
-  @only
   Scenario: To verify file upload functionality via filechooser events
     Then I upload "HelloWorld.txt" in upload a profile section via filechooser
     And I should validate error message "HelloWorld.txt is not a PNG or JPEG image." for invalid file type
