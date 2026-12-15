@@ -4,6 +4,7 @@ import { GenericAction } from "../utils/genericAction";
 import { InputChecks } from "../pages/inputCheck.page";
 import { CheckboxValidation } from "../pages/checkboxValidation.page";
 import { FormValidation } from "../pages/formValidation.page";
+import { FileUploadDownload } from "../pages/fileUploadDownload.page";
 
 type MyFixture = {
   basicElement: BasicElement;
@@ -11,6 +12,7 @@ type MyFixture = {
   inputCheck: InputChecks;
   checkboxAction: CheckboxValidation;
   formValidation: FormValidation;
+  fileUploadDownload: FileUploadDownload;
 };
 
 export const test = base.extend<MyFixture>({
@@ -28,6 +30,9 @@ export const test = base.extend<MyFixture>({
   },
   formValidation: async ({ page }, use) => {
     await use(new FormValidation(page));
+  },
+  fileUploadDownload: async ({ page }, use, testInfo) => {
+    await use(new FileUploadDownload(page, testInfo));
   },
 });
 
