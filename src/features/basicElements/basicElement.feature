@@ -1,3 +1,4 @@
+@basicElement
 Feature: Perform Action on Basic UI Element
   Feature Description : This Feature covers actions and validation on UI component
   such as Buttons, Inputs, Checkbox, radio, dropdown ect.

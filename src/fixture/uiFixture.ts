@@ -1,10 +1,14 @@
 import { test as base, createBdd } from "playwright-bdd";
 import { BasicElement } from "../pages/basicElement.page";
 import { GenericAction } from "../utils/genericAction";
+import { InputChecks } from "../pages/inputCheck.page";
+import { CheckboxValidation } from "../pages/checkboxValidation.page";
 
 type MyFixture = {
   basicElement: BasicElement;
   genericAction: GenericAction;
+  inputCheck: InputChecks;
+  checkboxAction: CheckboxValidation;
 };
 
 export const test = base.extend<MyFixture>({
@@ -13,6 +17,12 @@ export const test = base.extend<MyFixture>({
   },
   genericAction: async ({ page }, use) => {
     await use(new GenericAction(page));
+  },
+  inputCheck: async ({ page }, use) => {
+    await use(new InputChecks(page));
+  },
+  checkboxAction: async ({ page }, use) => {
+    await use(new CheckboxValidation(page));
   },
 });
 

@@ -123,4 +123,45 @@ export class GenericAction {
     }
     return element;
   }
+
+  async enterValueByPlaceholder(value: string, placeholder: string) {
+    const locator = this.page.getByPlaceholder(placeholder);
+    await locator.fill(value);
+    await expect(locator).toHaveValue(value);
+  }
+
+  async performActionOnCheckbox(locator: Locator, actionType: string) {
+    await this.elementStateValidation(locator, "editable");
+    let normalizedAction = actionType?.trim().toLowerCase();
+    switch (normalizedAction) {
+      case "check":
+      case "checked":
+        await locator.check();
+        await expect(locator).toBeChecked();
+        break;
+
+      case "uncheck":
+      case "unchecked":
+        await locator.uncheck();
+        await expect(locator).not.toBeChecked();
+        break;
+
+      case "click":
+      case "clicked":
+        await locator.click();
+        await expect(locator).toBeChecked();
+        break;
+
+      default:
+        if (
+          !normalizedAction ||
+          normalizedAction === undefined ||
+          normalizedAction === null
+        ) {
+          throw new Error(`${normalizedAction} is not a valid checkbox action`);
+        }
+        await locator.check();
+        await expect(locator).toBeChecked();
+    }
+  }
 }
