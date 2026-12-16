@@ -289,4 +289,26 @@ export class GenericAction {
 
     expect(fs.existsSync(filePath)).toBeTruthy();
   }
+
+  async handleNewsletterOverlay(overlayLocator: Locator) {
+    await this.page.addLocatorHandler(overlayLocator, async (locator) => {
+      await expect(
+        locator.getByRole("heading", { name: "Join our newsletter" }),
+      ).toBeVisible();
+      await locator.getByRole("button", { name: "No thanks" }).click();
+    });
+  }
+
+  async handleNativeDialogOverlay(
+    overlayLocator: Locator,
+    projectName: string,
+  ) {
+    await this.page.addLocatorHandler(overlayLocator, async (locator) => {
+      await expect(
+        locator.getByRole("heading", { name: "Rename project" }),
+      ).toBeVisible();
+      await locator.locator("#project-name-input").fill(projectName);
+      await locator.getByRole("button", { name: "Save" }).click();
+    });
+  }
 }

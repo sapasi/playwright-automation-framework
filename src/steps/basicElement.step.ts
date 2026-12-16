@@ -72,3 +72,17 @@ When(
     await basicElement.clickOnButton(buttonName, clickCount, buttonClick);
   },
 );
+
+Then(
+  "I add elementLocatorHandle to the page instance for {string} screen",
+  async ({ basicElement }, overlayName: string) => {
+    await basicElement.addLocatorHandler(overlayName);
+  },
+);
+
+Then(
+  "I add elementLocatorHandle for {string} screen with new project name as {string}",
+  async ({ basicElement }, overlayName: string, projectName: string) => {
+    await basicElement.addLocatorHandler(overlayName, projectName);
+  },
+);

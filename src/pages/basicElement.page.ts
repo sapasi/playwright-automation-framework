@@ -7,10 +7,18 @@ type Role = Parameters<Page["getByRole"]>[0];
 export class BasicElement {
   readonly page: Page;
   readonly genericAction: GenericAction;
+  readonly newsletterOverlays: Locator;
+  readonly nativeDialogOverlay: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.genericAction = new GenericAction(page);
+    this.newsletterOverlays = this.page.getByRole("dialog", {
+      name: "Join our newsletter",
+    });
+    this.nativeDialogOverlay = this.page.getByRole("dialog", {
+      name: "Rename project",
+    });
   }
 
   async verifyHeadingState(header: string, state?: string): Promise<void> {
@@ -94,6 +102,22 @@ export class BasicElement {
       );
 
       await this.genericAction.elementStateValidation(locator, elementState);
+    }
+  }
+
+  async addLocatorHandler(overlayName: string, projectName?: string) {
+    switch (overlayName?.toLowerCase()) {
+      case "newsletter":
+        await this.genericAction.handleNewsletterOverlay(
+          this.newsletterOverlays,
+        );
+        break;
+      case "nativedialog":
+        await this.genericAction.handleNativeDialogOverlay(
+          this.nativeDialogOverlay,
+          projectName,
+        );
+        break;
     }
   }
 }
