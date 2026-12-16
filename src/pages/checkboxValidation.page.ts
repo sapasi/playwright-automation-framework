@@ -25,8 +25,8 @@ export class CheckboxValidation {
     ).toBeVisible();
 
     for (let row of dataTable.hashes()) {
-      let section = row.section;
-      let state = row.state;
+      let section = await this.genericAction.validateStringInput(row.section);
+      let state = await this.genericAction.validateStringInput(row.state);
 
       let currentState = this.page
         .getByRole("paragraph")

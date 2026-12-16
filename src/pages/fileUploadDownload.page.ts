@@ -9,12 +9,16 @@ export class FileUploadDownload {
   readonly genericAction: GenericAction;
   readonly testInfo: TestInfo;
   readonly profileFileChooseButton: Locator;
+  readonly exportFormatLocator: Locator;
+  readonly resultStatus: Locator;
 
   constructor(page: Page, testInfo: TestInfo) {
     this.page = page;
     this.testInfo = testInfo;
     this.genericAction = new GenericAction(this.page);
     this.profileFileChooseButton = this.page.locator("#profile-photo");
+    this.exportFormatLocator = this.page.locator("#export-format");
+    this.resultStatus = this.page.getByRole("status");
   }
 
   async fileUploadByType(filename: string) {
@@ -108,5 +112,36 @@ export class FileUploadDownload {
   async previewUploadPhoto(fileName: string) {
     let preview = this.page.getByAltText(`Preview of ${fileName}`);
     await expect(preview).toBeVisible();
+  }
+
+  async selectFileFormatFromDropdown(format: string) {
+    await this.genericAction.clickOnElement(this.exportFormatLocator);
+    await this.genericAction.selectDropdownOptions(
+      this.exportFormatLocator,
+      format,
+    );
+
+    await expect(
+      this.page.getByRole("button", { name: `Export users as ${format}` }),
+    ).toBeVisible();
+  }
+
+  async validateFileDownload(
+    elementName: string,
+    elementType: "button" | "link",
+  ) {
+    const buttonToClick = this.page.getByRole(elementType, {
+      name: elementName,
+      exact: true,
+    });
+
+    await this.genericAction.handleFileDownloadEvent(buttonToClick);
+  }
+
+  async validateFileDownloadStatus(statusMessage: string) {
+    await this.genericAction.validateTextOnScreenByLocator(
+      this.resultStatus,
+      statusMessage,
+    );
   }
 }

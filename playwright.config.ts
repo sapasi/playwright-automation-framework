@@ -48,6 +48,7 @@ export default defineConfig({
     screenshot: process.env.CI ? "only-on-failure" : "on",
     video: "retain-on-failure",
     testIdAttribute: "data-testid",
+    acceptDownloads: true,
   },
 
   expect: {

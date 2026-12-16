@@ -41,3 +41,28 @@ Then(
     await fileUploadDownload.previewUploadPhoto(previewUpload);
   },
 );
+
+Then(
+  "I click on {string} as {string} and validate download functionality",
+  async (
+    { fileUploadDownload },
+    name: string,
+    elementType: "button" | "link",
+  ) => {
+    await fileUploadDownload.validateFileDownload(name, elementType);
+  },
+);
+
+Then(
+  "I select {string} file format",
+  async ({ fileUploadDownload }, fileType: string) => {
+    await fileUploadDownload.selectFileFormatFromDropdown(fileType);
+  },
+);
+
+Then(
+  "I should see result status on screen as {string}",
+  async ({ fileUploadDownload }, statusMsg: string) => {
+    await fileUploadDownload.validateFileDownloadStatus(statusMsg);
+  },
+);

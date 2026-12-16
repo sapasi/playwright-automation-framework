@@ -4,17 +4,18 @@ import type { DataTable } from "playwright-bdd";
 
 export class FormValidation {
   readonly page: Page;
-  readonly genericClass: GenericAction;
+  readonly genericAction: GenericAction;
   readonly formfield_age: Locator;
   readonly validationStatusField: Locator;
   readonly usernameFieldError: Locator;
   readonly rule_atLeastCharCheck: Locator;
   readonly rule_numberCheck: Locator;
   readonly rule_uppercaseCheck: Locator;
+  readonly resultStatus: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.genericClass = new GenericAction(this.page);
+    this.genericAction = new GenericAction(this.page);
     this.formfield_age = this.page.getByRole("spinbutton", { name: "Age" });
     this.validationStatusField = this.page.getByTestId("validation-result");
     this.usernameFieldError = this.page.locator("#signup-username-hint");
@@ -27,6 +28,7 @@ export class FormValidation {
     this.rule_numberCheck = this.page
       .getByRole("listitem")
       .filter({ hasText: "A number" });
+    this.resultStatus = this.page.getByRole("status");
   }
 
   async navigateToUrl(url: string) {
@@ -34,7 +36,7 @@ export class FormValidation {
   }
 
   async enterAge(age: string) {
-    await this.genericClass.elementStateValidation(
+    await this.genericAction.elementStateValidation(
       this.formfield_age,
       "visible",
     );
@@ -42,11 +44,11 @@ export class FormValidation {
   }
 
   async validateRegistrationStatusMessage(textToMatch: string) {
-    await this.genericClass.elementStateValidation(
+    await this.genericAction.elementStateValidation(
       this.validationStatusField,
       "visible",
     );
-    await this.genericClass.validateTextOnScreenByLocator(
+    await this.genericAction.validateTextOnScreenByLocator(
       this.validationStatusField,
       textToMatch,
     );
@@ -54,7 +56,7 @@ export class FormValidation {
 
   async validateRegistrationErrorFieldMessage(errorMessages: string) {
     const errorAlert = this.page.getByRole("alert").getByText(errorMessages);
-    await this.genericClass.elementStateValidation(errorAlert, "visible");
+    await this.genericAction.elementStateValidation(errorAlert, "visible");
   }
 
   async validateButtonVisibilityByState(buttonName: string, state: string) {
@@ -62,20 +64,23 @@ export class FormValidation {
       name: buttonName,
       exact: true,
     });
-    await this.genericClass.elementStateValidation(buttonLocator, state);
+    await this.genericAction.elementStateValidation(buttonLocator, state);
   }
 
   async validateSignupStatusMessage(message: string) {
-    const fetchMessage = await this.page.getByRole("status").textContent();
-    await this.genericClass.validateTextOnScreen(fetchMessage);
+    const fetchMessage = await this.resultStatus.textContent();
+    if (fetchMessage === undefined || fetchMessage === null) {
+      throw new Error(`${fetchMessage} -- values are either undefined or null`);
+    }
+    await this.genericAction.validateTextOnScreen(fetchMessage);
   }
 
   async usernameFieldValidation(errorMessages: string, dataTable: DataTable) {
     for (let row of dataTable.hashes()) {
       let invalidUser = row.invalidUsername;
-      await this.genericClass.enterValueByLable(invalidUser, "Username");
-      await this.genericClass.performKeyboardAction("Tab");
-      await this.genericClass.validateTextOnScreenByLocator(
+      await this.genericAction.enterValueByLable(invalidUser, "Username");
+      await this.genericAction.performKeyboardAction("Tab");
+      await this.genericAction.validateTextOnScreenByLocator(
         this.usernameFieldError,
         errorMessages,
       );
@@ -88,13 +93,21 @@ export class FormValidation {
       .scrollIntoViewIfNeeded();
 
     for (let row of dataTable.hashes()) {
-      let invalidPassword = row.invalidPassword;
-      let rule1_charCheck = row.Rule1_AtLeastCharacters;
-      let rule2_numCheck = row.Rule2_AtleastNumber;
-      let rule3_caseCheck = row.Rule3_UpperCase;
+      let invalidPassword = await this.genericAction.validateStringInput(
+        row.invalidPassword,
+      );
+      let rule1_charCheck = await this.genericAction.validateStringInput(
+        row.Rule1_AtLeastCharacters,
+      );
+      let rule2_numCheck = await this.genericAction.validateStringInput(
+        row.Rule2_AtleastNumber,
+      );
+      let rule3_caseCheck = await this.genericAction.validateStringInput(
+        row.Rule3_UpperCase,
+      );
 
-      await this.genericClass.enterValueByLable(invalidPassword, "Password");
-      await this.genericClass.performKeyboardAction("Tab");
+      await this.genericAction.enterValueByLable(invalidPassword, "Password");
+      await this.genericAction.performKeyboardAction("Tab");
 
       await expect(
         this.rule_atLeastCharCheck.getByText(rule1_charCheck),

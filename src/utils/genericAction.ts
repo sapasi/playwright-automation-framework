@@ -1,4 +1,6 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import path from "node:path";
+import fs from "node:fs";
 
 type Role = Parameters<Page["getByRole"]>[0];
 
@@ -199,5 +201,92 @@ export class GenericAction {
 
   async performKeyboardAction(action: string) {
     await this.page.keyboard.press(action);
+  }
+
+  async isValidInput(inputVal: any) {
+    const checkType = typeof inputVal;
+
+    switch (checkType) {
+      case "number":
+        await this.validateNumberInput(inputVal);
+        console.log(
+          `${inputVal} is ${typeof inputVal} and safe to pass for number operation`,
+        );
+        break;
+
+      case "string":
+        await this.validateStringInput(inputVal);
+        console.log(
+          `${inputVal} is ${typeof inputVal} and safe to pass for string operation`,
+        );
+        break;
+
+      default:
+        throw new Error(
+          `${inputVal} is type of ${typeof inputVal} and not a valid input for current case`,
+        );
+    }
+  }
+
+  async validateNumberInput(inputVal: number): Promise<number> {
+    const typeOf = typeof inputVal;
+    if (typeOf !== "number" || !Number.isFinite(inputVal)) {
+      throw new Error(`${inputVal} is not a number`);
+    }
+    return inputVal;
+  }
+  async validateStringInput(inputVal: string): Promise<string> {
+    const typeOf = typeof inputVal;
+    if (typeOf !== "string" || inputVal.trim().length === 0) {
+      throw new Error(`${inputVal} is not a string`);
+    }
+    return inputVal;
+  }
+
+  async selectDropdownOptions(
+    dropdown: Locator,
+    optionToPick: string,
+    selectionType: "value" | "label" = "label",
+  ) {
+    if (!optionToPick.trim()) {
+      throw new Error(`${optionToPick} is not a valid option`);
+    }
+
+    switch (selectionType) {
+      case "value":
+        await dropdown.selectOption(optionToPick);
+        break;
+      case "label":
+        await dropdown.selectOption({ label: optionToPick });
+        break;
+    }
+  }
+
+  async handleFileDownloadEvent(elementForDonwloadAction: Locator) {
+    await this.elementStateValidation(elementForDonwloadAction, "visible");
+    // await this.page.pause();
+
+    const downloadFileDir = path.resolve(
+      process.cwd(),
+      "documents",
+      "downloadedFilePath",
+    );
+
+    let [download] = await Promise.all([
+      this.page.waitForEvent("download"),
+      this.clickOnElement(elementForDonwloadAction),
+    ]);
+
+    const filePath = path.join(downloadFileDir, download.suggestedFilename());
+
+    if (!fs.existsSync(downloadFileDir)) {
+      fs.mkdirSync(downloadFileDir, { recursive: true });
+    } else if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    await download.saveAs(filePath);
+
+    expect(fs.existsSync(filePath)).toBeTruthy();
   }
 }
