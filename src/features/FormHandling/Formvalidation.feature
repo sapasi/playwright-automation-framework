@@ -16,7 +16,7 @@ Feature: Form component validation
     When I click on "Create account" button
     Then I should validate "Form submitted successfully" form validation result section
 
-    Examples:
+    Examples: "Registration email: <email>"
       | email            | age |
       | albert@gmail.com | 23  |
       | bob@yahoo.in     | 32  |
@@ -49,7 +49,7 @@ Feature: Form component validation
     Then I click on "Sign up" button
     And I should validate "Welcome, <username>!" result status on signup screen
 
-    Examples:
+    Examples: "Signup form flow for user: <username>"
       | username | password  | confirmPsw |
       | Alberto  | Password1 | Password1  |
       | Mohito   | Password2 | Password2  |

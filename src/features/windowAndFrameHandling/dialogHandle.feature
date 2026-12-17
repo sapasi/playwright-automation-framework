@@ -11,7 +11,7 @@ Feature: To handle dialog - Alert, Prompt and Confirm dialog
     And I should validate "Alert, confirm and prompt" header on screen
     And I validate dialog section for "<dialogType>" dialog types
 
-    Examples:
+    Examples: "Handling event type : <dialogType>"
       | dialogType |
       | Alert      |
       | Prompt     |

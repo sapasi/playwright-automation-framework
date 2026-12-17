@@ -12,7 +12,7 @@ Feature: To validate Input types for Form component
     When I enter "<username>" in "Enter username" placeholder field
     Then I should validate "You entered: <username>" input result status present on screen
 
-    Examples:
+    Examples: "Usename validation for <username>"
       | username |
       | Albert   |
       | Bob      |
@@ -29,7 +29,7 @@ Feature: To validate Input types for Form component
       | Email   | Password | Number   | Range    |
       | <email> | •••••    | <number> | <number> |
 
-    Examples:
+    Examples: "Test Summat check for email: <email>"
       | email            | email-placeholder | password   | psw-placeholder | number | date       |
       | albert@gmail.com | email@example.com | Albert@123 | Enter password  | 25     | 15-12-2026 |
       | bob@gmail.com    | email@example.com | Bob@123    | Enter password  | 55     | 15-12-2026 |
