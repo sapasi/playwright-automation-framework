@@ -7,7 +7,7 @@ on:
     branches: [main, master]
 
 jobs:
-  test:
+  run-playwright-tests:
     runs-on: "ubuntu-latest"
 
     strategy:
@@ -35,17 +35,48 @@ jobs:
         run: npx bddgen
 
       - name: Execute BDD to check the CI build and generate Allure report
-        run: npx playwright test --shard=${{ matrix.shardIndex}}/${{matrix.shardTotal}}
-
-      - name: Generate Allure report
-        if: ${{ !cancelled() }}
-        run: npm run allure:generate
+        run: npx playwright test --shard=${{ matrix.shardIndex}}/${{matrix.shardTotal}} --reporter=blob
 
       - name: Upload Artifacts
         uses: "actions/upload-artifact@v4"
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         with:
-          name: allure-result
-          path: allure-result/
+          name: blob-report-${{matrix.shardIndex}}
+          path: blob-report/
+          retention-days: 2
+          if-no-files-found: error
+
+  merge-blob-report:
+    needs: run-playwright-tests
+    if: always()
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: Repository Checkout
+        uses: "actions/checkout@v6"
+
+      - name: Setup Nodejs
+        uses: "actions/setup-node@v6"
+        with:
+          node-version: "lts/*"
+
+      - name: Install package dependencies
+        run: npm ci
+
+      - name: Download Blob report across multiple shard
+        uses: "actions/download-artifact@v4"
+        if: always()
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports/
+
+      - name: Merge all blob reports to single html report
+        run: npx playwright merge-reports ./all-blob-reports --reporter html
+
+      - name: Upload merged report as html
+        uses: "actions/upload-artifact@v4"
+        if: always()
+        with:
+          name: playwright-report-allMerged
+          path: playwright-report/
           retention-days: 2
           if-no-files-found: error
