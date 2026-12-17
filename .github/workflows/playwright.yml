@@ -34,7 +34,7 @@ jobs:
       - name: Generate BDD test
         run: npx bddgen
 
-      - name: Execute BDD to check the CI build and generate Allure report
+      - name: Execute BDD tests and generate Blob report
         run: npx playwright test --shard=${{ matrix.shardIndex}}/${{matrix.shardTotal}} --reporter=blob
 
       - name: Upload Artifacts
@@ -68,9 +68,10 @@ jobs:
         with:
           pattern: blob-report-*
           path: all-blob-reports/
+          merge-multiple: true
 
       - name: Merge all blob reports to single html report
-        run: npx playwright merge-reports ./all-blob-reports --reporter html
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
 
       - name: Upload merged report as html
         uses: "actions/upload-artifact@v4"
