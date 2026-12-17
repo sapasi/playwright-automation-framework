@@ -44,7 +44,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     //trace: "on-first-retry",
-    trace: "on",
+    trace: process.env.CI ? "retain-on-failure" : "retain-on-first-failure",
     screenshot: process.env.CI ? "only-on-failure" : "on",
     video: "retain-on-failure",
     testIdAttribute: "data-testid",
