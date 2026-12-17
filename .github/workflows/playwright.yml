@@ -1,4 +1,4 @@
-name: Playwright-playground CI Checks
+name: playwright test CI configuration file for BDD test execution
 
 on:
   push:
@@ -7,62 +7,62 @@ on:
     branches: [main, master]
 
 jobs:
-  run-playwright-tests:
+  run-playwright-test:
     runs-on: "ubuntu-latest"
 
     strategy:
       fail-fast: false
       matrix:
-        shardIndex: [1, 2]
-        shardTotal: [2]
+        shardingIndex: [1, 2, 3]
+        shardingTotal: [3]
 
     steps:
-      - name: Repository Checkout
+      - name: Checkout repository
         uses: "actions/checkout@v6"
 
-      - name: Setup Nodejs
+      - name: Setup nodejs
         uses: "actions/setup-node@v6"
         with:
-          node-version: "lts/*"
+          node-version: "24"
 
       - name: Install package dependencies
         run: npm ci
 
-      - name: Install Playwright Browser for execution
-        run: npx playwright install chromium --with-deps
+      - name: Install playwright browser - chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Generate BDD test
+      - name: Run bddgen command to generate test spec file for execution
         run: npx bddgen
 
-      - name: Execute BDD tests and generate Blob report
-        run: npx playwright test --shard=${{ matrix.shardIndex}}/${{matrix.shardTotal}} --reporter=blob
+      - name: Run playwright bdd test in sharding mode
+        run: npx playwright test --reporter blob --shard=${{matrix.shardingIndex}}/${{matrix.shardingTotal}}
 
-      - name: Upload Artifacts
+      - name: Upload artifacts post playwright run
         uses: "actions/upload-artifact@v4"
-        if: ${{ always() }}
+        if: always()
         with:
-          name: blob-report-${{matrix.shardIndex}}
+          name: blob-report-${{matrix.shardingIndex}}
           path: blob-report/
           retention-days: 2
           if-no-files-found: error
 
-  merge-blob-report:
-    needs: run-playwright-tests
-    if: always()
+  run-report-merge-test:
+    needs: run-playwright-test
+    if: ${{!cancelled()}}
     runs-on: "ubuntu-latest"
     steps:
-      - name: Repository Checkout
+      - name: Checkout latest repository
         uses: "actions/checkout@v6"
 
-      - name: Setup Nodejs
+      - name: Setup nodejs
         uses: "actions/setup-node@v6"
         with:
-          node-version: "lts/*"
+          node-version: "24"
 
-      - name: Install package dependencies
+      - name: Perform package installation process
         run: npm ci
 
-      - name: Download Blob report across multiple shard
+      - name: Download sharing artifacts
         uses: "actions/download-artifact@v4"
         if: always()
         with:
@@ -70,14 +70,14 @@ jobs:
           path: all-blob-reports/
           merge-multiple: true
 
-      - name: Merge all blob reports to single html report
+      - name: Perform result merge operation
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
-      - name: Upload merged report as html
+      - name: Upload merged report
         uses: "actions/upload-artifact@v4"
         if: always()
         with:
-          name: playwright-report-allMerged
+          name: playwright-report
           path: playwright-report/
-          retention-days: 2
+          retention-days: 7
           if-no-files-found: error
