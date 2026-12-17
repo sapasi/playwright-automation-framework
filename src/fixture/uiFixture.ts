@@ -6,6 +6,7 @@ import { CheckboxValidation } from "../pages/checkboxValidation.page";
 import { FormValidation } from "../pages/formValidation.page";
 import { FileUploadDownload } from "../pages/fileUploadDownload.page";
 import { WindowAndFrameHandle } from "../pages/windowAndFrameHandling.page";
+import { MouseKeyboardEvent } from "../pages/mouseKeyboardEvent.page";
 
 type MyFixture = {
   basicElement: BasicElement;
@@ -15,6 +16,7 @@ type MyFixture = {
   formValidation: FormValidation;
   fileUploadDownload: FileUploadDownload;
   windowFrameHandle: WindowAndFrameHandle;
+  mouseKeyboardEvent: MouseKeyboardEvent;
 };
 
 export const test = base.extend<MyFixture>({
@@ -38,6 +40,9 @@ export const test = base.extend<MyFixture>({
   },
   windowFrameHandle: async ({ page }, use, testInfo) => {
     await use(new WindowAndFrameHandle(page, testInfo));
+  },
+  mouseKeyboardEvent: async ({ page }, use) => {
+    await use(new MouseKeyboardEvent(page));
   },
 });
 

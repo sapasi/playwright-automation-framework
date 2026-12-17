@@ -9,6 +9,13 @@ on:
 jobs:
   test:
     runs-on: "ubuntu-latest"
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2]
+        shardTotal: [2]
+
     steps:
       - name: Repository Checkout
         uses: "actions/checkout@v6"
@@ -25,7 +32,7 @@ jobs:
         run: npx playwright install chromium --with-deps
 
       - name: Execute BDD to check the CI build and generate Allure report
-        run: npm run bdd:test
+        run: npx playwright test --shard=${{ matrix.shardIndex}}/${{matrix.shardTotal}}
 
       - name: Generate Allure report
         if: ${{ !cancelled() }}
